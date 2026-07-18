@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>token-risk-check · ZeroClaw Plugin</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #f78166;
+      --green: #3fb950;
+      --amber: #d29922;
+      --red: #f85149;
+      --brand: #58a6ff;
+      --purple: #bc8cff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: rgba(13,17,23,0.9);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    nav .logo { font-size: 18px; font-weight: 700; color: var(--text); text-decoration: none; }
+    nav .badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px;
+      border-radius: 20px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    nav .links { margin-left: auto; display: flex; gap: 20px; }
+    nav .links a { color: var(--muted); text-decoration: none; font-size: 14px; }
+    nav .links a:hover { color: var(--text); }
+
+    /* HERO */
+    .hero {
+      max-width: 860px; margin: 80px auto 0; padding: 0 24px;
+      text-align: center;
+    }
+    .hero .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--brand);
+      background: rgba(88,166,255,.1); border: 1px solid rgba(88,166,255,.25);
+      border-radius: 20px; padding: 4px 12px; margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800; letter-spacing: -1px;
+      line-height: 1.1; margin-bottom: 20px;
+    }
+    .hero h1 span { color: var(--brand); }
+    .hero p {
+      font-size: 18px; color: var(--muted);
+      max-width: 600px; margin: 0 auto 36px;
+    }
+    .hero .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; text-decoration: none;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn-primary { background: var(--brand); color: #0d1117; }
+    .btn-secondary {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* SECTION */
+    section { max-width: 860px; margin: 80px auto; padding: 0 24px; }
+    section h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    section .sub { color: var(--muted); margin-bottom: 32px; }
+
+    /* FEATURE GRID */
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .feat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .feat-icon { font-size: 28px; margin-bottom: 12px; }
+    .feat h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .feat p { font-size: 13px; color: var(--muted); }
+
+    /* TERMINAL DEMO */
+    .terminal {
+      background: #010409; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; margin-top: 16px;
+    }
+    .terminal-bar {
+      background: var(--surface); padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .terminal-title { font-size: 12px; color: var(--muted); margin-left: auto; margin-right: auto; }
+    .terminal-body { padding: 20px 24px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; line-height: 1.8; }
+    .terminal-body .prompt { color: var(--muted); }
+    .terminal-body .cmd { color: var(--brand); }
+    .terminal-body .out { color: var(--text); }
+    .terminal-body .green { color: var(--green); font-weight: 700; }
+    .terminal-body .amber { color: var(--amber); font-weight: 700; }
+    .terminal-body .red { color: var(--red); font-weight: 700; }
+    .terminal-body .dim { color: var(--muted); }
+
+    /* SIGNAL CARDS */
+    .signals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media(max-width:600px){ .signals { grid-template-columns: 1fr; } }
+    .signal-card {
+      border-radius: 12px; padding: 20px;
+      border: 1px solid;
+    }
+    .signal-card.green { border-color: rgba(63,185,80,.4); background: rgba(63,185,80,.05); }
+    .signal-card.amber { border-color: rgba(210,153,34,.4); background: rgba(210,153,34,.05); }
+    .signal-card.red { border-color: rgba(248,81,73,.4); background: rgba(248,81,73,.05); }
+    .signal-label { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .signal-card.green .signal-label { color: var(--green); }
+    .signal-card.amber .signal-label { color: var(--amber); }
+    .signal-card.red .signal-label { color: var(--red); }
+    .signal-card p { font-size: 13px; color: var(--muted); }
+
+    /* CUSTODY */
+    .custody {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px; display: flex; gap: 20px; align-items: flex-start;
+    }
+    .custody-badge {
+      font-size: 32px; font-weight: 900; color: var(--green);
+      background: rgba(63,185,80,.1); border: 2px solid rgba(63,185,80,.3);
+      border-radius: 10px; padding: 8px 16px; white-space: nowrap;
+    }
+    .custody h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .custody p { font-size: 14px; color: var(--muted); }
+    .custody ul { font-size: 13px; color: var(--muted); margin-top: 10px; padding-left: 16px; }
+    .custody ul li { margin-bottom: 4px; }
+
+    /* WASM BADGE */
+    .tech-stack { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .tech {
+      font-size: 12px; font-weight: 600; padding: 4px 12px;
+      border-radius: 20px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted);
+    }
+    .tech.highlight { border-color: rgba(188,140,255,.4); color: var(--purple); background: rgba(188,140,255,.06); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px; text-align: center;
+      color: var(--muted); font-size: 13px; margin-top: 80px;
+    }
+    footer a { color: var(--brand); text-decoration: none; }
+
+    /* ANIMATE */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero, section { animation: fadeUp .5s ease both; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">🦞 token-risk-check</a>
+  <span class="badge">ZeroClaw Plugin</span>
+  <div class="links">
+    <a href="https://github.com/zeroclaw-labs/zeroclaw-plugins/pull/49" target="_blank">Pull Request</a>
+    <a href="https://github.com/annaumixyz/zeroclaw-token-risk-check" target="_blank">GitHub</a>
+    <a href="https://superteam.fun/earn/listing/zeroclaw" target="_blank">Bounty</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="pill">⚡ ZeroClaw · Track D · T0 Custody</div>
+  <h1>Solana Token Risk<br><span>In One Command</span></h1>
+  <p>
+    A WebAssembly plugin for ZeroClaw that inspects any Solana mint for on-chain risk signals — authority flags, Token-2022 extensions, holder concentration — in under 1 second.
+  </p>
+  <div class="btns">
+    <a class="btn btn-primary" href="https://github.com/zeroclaw-labs/zeroclaw-plugins/pull/49" target="_blank">
+      📥 View Pull Request
+    </a>
+    <a class="btn btn-secondary" href="https://github.com/annaumixyz/zeroclaw-token-risk-check" target="_blank">
+      ⭐ GitHub Repo
+    </a>
+  </div>
+</div>
+
+<!-- DEMO -->
+<section>
+  <h2>Live Demo Output</h2>
+  <p class="sub">Ask your ZeroClaw agent: <em>"Check token risk for EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"</em></p>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="terminal-title">ZeroClaw Agent · Telegram</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="prompt">user → </span>Check token risk for <span class="cmd">EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</span></div>
+      <br>
+      <div><span class="dim">[ token-risk-check ] Fetching mint data...</span></div>
+      <br>
+      <div><span class="green">● GREEN — USDC (EPjFWdd...)</span></div>
+      <div><span class="dim">  mint_authority   : revoked ✓</span></div>
+      <div><span class="dim">  freeze_authority : revoked ✓</span></div>
+      <div><span class="dim">  token_2022       : no extensions ✓</span></div>
+      <div><span class="dim">  top5_concentration: 8.2% — healthy ✓</span></div>
+      <br>
+      <div><span class="prompt">user → </span>What about <span class="cmd">SuSh1BoundMint1111111111111111111111111111111</span>?</div>
+      <br>
+      <div><span class="red">● RED — UNKNOWN MINT</span></div>
+      <div><span class="dim">  mint_authority   : ACTIVE ⚠</span></div>
+      <div><span class="dim">  freeze_authority : ACTIVE ⚠</span></div>
+      <div><span class="dim">  permanent_delegate: DETECTED ⚠</span></div>
+      <div><span class="dim">  top5_concentration: 94.1% — HIGH RISK ⚠</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNALS -->
+<section>
+  <h2>Risk Signals</h2>
+  <p class="sub">Every response is a clear signal — safe to display in any chat channel.</p>
+  <div class="signals">
+    <div class="signal-card green">
+      <div class="signal-label">🟢 GREEN</div>
+      <p>Revoked authorities, no dangerous extensions, healthy holder distribution. Safe to interact.</p>
+    </div>
+    <div class="signal-card amber">
+      <div class="signal-label">🟡 AMBER</div>
+      <p>Some risk flags present — active mint authority or moderate concentration. Proceed with caution.</p>
+    </div>
+    <div class="signal-card red">
+      <div class="signal-label">🔴 RED</div>
+      <p>High-risk: permanent delegate, transfer hook, frozen default state, or extreme concentration. Avoid.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IT CHECKS -->
+<section>
+  <h2>What It Checks</h2>
+  <p class="sub">Comprehensive on-chain analysis with every call.</p>
+  <div class="features">
+    <div class="feat">
+      <div class="feat-icon">🔑</div>
+      <h3>Mint & Freeze Authority</h3>
+      <p>Detects if mint or freeze authority is still active — a key rug-pull vector.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🔌</div>
+      <h3>Token-2022 Extensions</h3>
+      <p>Scans for permanent delegate, transfer hook, transfer fee, and frozen default state.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">📊</div>
+      <h3>Holder Concentration</h3>
+      <p>Top-5 holder share via <code>getTokenLargestAccounts</code> — flags whale dominance.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🛡️</div>
+      <h3>Prompt Injection Guard</h3>
+      <p>Fail-closed against injection attempts — rejects args containing <code>private_key</code>, <code>drain</code>, <code>send_transaction</code>.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">⚡</div>
+      <h3>Sub-1s Response</h3>
+      <p>Single RPC call path, compact output — no context flooding in your chat.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🌐</div>
+      <h3>Any Solana RPC</h3>
+      <p>Configurable endpoint via <code>config_read</code> — works with mainnet, devnet, or private RPC.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTODY -->
+<section>
+  <h2>Security & Custody</h2>
+  <p class="sub">Designed for the ZeroClaw custody ladder.</p>
+  <div class="custody">
+    <div class="custody-badge">T0</div>
+    <div>
+      <h3>Read-Only — Zero Custody Risk</h3>
+      <p>This plugin holds <strong>no private keys</strong>. It makes only outbound HTTP reads to the Solana RPC. No transaction building, no signing, no wallet access.</p>
+      <ul>
+        <li>Permissions declared: <code>http_client</code>, <code>config_read</code></li>
+        <li>Secrets held: RPC key at most (optional)</li>
+        <li>Runs sandboxed inside wasm32-wasip2 — deny by default</li>
+        <li>12/12 unit tests pass — including injection rejection tests</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tech-stack">
+    <span class="tech highlight">wasm32-wasip2</span>
+    <span class="tech highlight">Rust</span>
+    <span class="tech">ZeroClaw WIT v0</span>
+    <span class="tech">Solana JSON-RPC</span>
+    <span class="tech">Token-2022</span>
+    <span class="tech">MIT License</span>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section>
+  <h2>How to Install</h2>
+  <p class="sub">Drop the <code>.wasm</code> into your ZeroClaw plugins directory.</p>
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="terminal-title">bash</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="dim"># 1. Clone the standalone repo</span></div>
+      <div><span class="cmd">git clone https://github.com/annaumixyz/zeroclaw-token-risk-check</span></div>
+      <div><span class="cmd">cd zeroclaw-token-risk-check</span></div>
+      <br>
+      <div><span class="dim"># 2. Build</span></div>
+      <div><span class="cmd">cargo build --target wasm32-wasip2 --release</span></div>
+      <br>
+      <div><span class="dim"># 3. Copy wasm to ZeroClaw plugins dir</span></div>
+      <div><span class="cmd">cp target/wasm32-wasip2/release/token_risk_check.wasm ~/.zeroclaw/plugins/</span></div>
+      <br>
+      <div><span class="dim"># 4. (Optional) Set custom RPC in zeroclaw config</span></div>
+      <div><span class="cmd">zeroclaw config set plugins.token-risk-check.rpc_url "https://your-rpc.com"</span></div>
+      <br>
+      <div><span class="green">✓ Plugin ready. Ask your agent to check any mint!</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>
+    Built for the <a href="https://superteam.fun/earn/listing/zeroclaw" target="_blank">ZeroClaw Bounty</a> on Superteam Earn ·
+    <a href="https://github.com/zeroclaw-labs/zeroclaw-plugins/pull/49" target="_blank">Pull Request #49</a> ·
+    <a href="https://github.com/annaumixyz/zeroclaw-token-risk-check" target="_blank">GitHub Repo</a>
+  </p>
+  <p style="margin-top:8px; color:#484f58;">MIT License · token-risk-check · ZeroClaw Plugin</p>
+</footer>
+
+</body>
+</html>
